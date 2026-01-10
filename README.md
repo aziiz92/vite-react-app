@@ -1,73 +1,80 @@
-# React + TypeScript + Vite
+# Vite + React + TypeScript (SPA Starter)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Scalable single-page app starter built on:
 
-Currently, two official plugins are available:
+- React Router (`react-router`)
+- Context-first app state (Auth + App UI)
+- Fetch-based API client (no axios)
+- TanStack Query (`@tanstack/react-query`) for server state (lists, caching, refetch)
+- React Hook Form + Zod for forms and validation
+- Tailwind CSS (no big UI library)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Quickstart
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Build:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run build
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Structure
+
+```text
+src/
+  app/
+    providers/        # global providers (Query/Auth/UI)
+    routes/           # router + route guards
+    layouts/          # app shell layout
+  features/
+    auth/             # login page + auth API (mock by default)
+    dashboard/
+    users/            # list page (TanStack Query)
+    settings/
+  shared/
+    api/              # fetch client + errors + storage helpers
+    components/       # minimal reusable UI (Button/Input/Card)
+    hooks/            # shared hooks
+    utils/            # small utilities (cn, sleep, etc)
+  styles/
+    globals.css
+```
+
+## Auth (Context-first)
+
+- Provider: `src/app/providers/AuthProvider.tsx`
+- Token storage (used by API client): `src/shared/api/storage.ts`
+- Login page: `src/features/auth/LoginPage.tsx`
+
+Auth state is managed via `useReducer` and persisted in `localStorage` under `auth_token`.
+
+## API Client (fetch)
+
+- Client: `src/shared/api/client.ts`
+- Errors: `src/shared/api/errors.ts`
+
+`apiFetch()`:
+- Uses `import.meta.env.VITE_API_URL` as a base URL (defaults to `""`)
+- Adds JSON headers by default
+- Injects `Authorization: Bearer <token>` using the storage helper
+- Throws a typed `{ status, message, details? }` error for non-2xx responses
+
+## Mocks vs. Real Endpoints
+
+By default (when `VITE_API_URL` is empty), auth and users APIs run against local mocks:
+- `src/features/auth/auth.api.ts`
+- `src/features/users/users.api.ts`
+
+To use real endpoints, set `VITE_API_URL` and replace the mock implementations with calls to your backend.
+
+### `VITE_API_URL`
+
+Create a `.env` file:
+
+```bash
+VITE_API_URL=https://api.example.com
 ```
